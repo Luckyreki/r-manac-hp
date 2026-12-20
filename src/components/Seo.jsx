@@ -60,7 +60,7 @@ export function Seo({ pathname }) {
     setMeta("property", "og:image", SHARE_IMAGE);
     setMeta("property", "og:image:alt", SHARE_IMAGE_ALT);
 
-    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:card", "summary");
     setMeta("name", "twitter:title", metadata.title);
     setMeta("name", "twitter:description", metadata.description);
     setMeta("name", "twitter:image", SHARE_IMAGE);

@@ -3,8 +3,8 @@
 // Keep this file free of browser-only or Vite-only APIs.
 
 export const SITE_URL = "https://r-manac-site.vercel.app";
-export const SHARE_IMAGE = `${SITE_URL}/assets/live-projection-blue.jpg`;
-export const SHARE_IMAGE_ALT = "ステージでアコースティックギターを弾きながら歌うR-MANAC";
+export const SHARE_IMAGE = `${SITE_URL}/assets/r-manac-artist.png`;
+export const SHARE_IMAGE_ALT = "R-MANAC アーティスト写真";
 
 export const DEFAULT_DESCRIPTION =
   "R-MANAC（アール・マナック）は大阪・堺を拠点に活動するアコギ・ループアーティスト。アコギとルーパーでその場で音を重ねる一人バンドのライブ、配信中の楽曲、出演予定を掲載しています。";
@@ -26,9 +26,9 @@ export const pageMetadata = {
   "/music": {
     title: "楽曲・ライブ映像 | R-MANAC（アール・マナック）",
     description:
-      "R-MANAC（アール・マナック）の配信楽曲一覧。最新シングル「えぇ堺！」をはじめ、Spotify・Apple Musicで聴ける曲と、アコギ×ルーパーのライブ映像を掲載しています。",
+      "R-MANAC（アール・マナック）の配信楽曲一覧。「ネオロックンロール」「えぇ堺！」をはじめ、Spotify・Apple Musicで聴ける曲と、アコギ×ルーパーのライブ映像を掲載しています。",
     summary:
-      "R-MANAC（アール・マナック）の楽曲とライブ映像。最新シングル「えぇ堺！」ほか、Spotify・Apple Musicで配信中の作品を紹介しています。",
+      "R-MANAC（アール・マナック）の楽曲とライブ映像。「ネオロックンロール」「えぇ堺！」ほか、Spotify・Apple Musicで配信中の作品を紹介しています。",
   },
   "/live": {
     title: "ライブ情報・出演予定 | R-MANAC（アール・マナック）",

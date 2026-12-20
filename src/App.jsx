@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Seo } from "./components/Seo.jsx";
-import { assets } from "./data/assets.js";
 import { Footer, Header } from "./layouts/index.js";
 import { ContactPage } from "./pages/ContactPage.jsx";
 import { LivePage } from "./pages/LivePage.jsx";
@@ -11,15 +10,6 @@ import { ReservePage } from "./pages/ReservePage.jsx";
 import { SnsPage } from "./pages/SnsPage.jsx";
 import { TopPage } from "./pages/TopPage.jsx";
 import { getCurrentPath } from "./utils/routing.js";
-
-const navigationItems = [
-  { label: "Top", href: "/" },
-  { label: "Profile", href: "/profile" },
-  { label: "Music", href: "/music" },
-  { label: "Live", href: "/live" },
-  { label: "SNS", href: "/sns" },
-  { label: "Contact", href: "/contact" },
-];
 
 const routes = {
   "/": TopPage,
@@ -49,9 +39,9 @@ export default function App() {
   return (
     <>
       <Seo pathname={pathname} />
-      <Header logoSrc={assets.logo} items={navigationItems} activePath={pathname} />
+      <Header activePath={pathname} />
       <Page />
-      <Footer logoSrc={assets.logo} items={navigationItems} activePath={pathname} />
+      <Footer />
     </>
   );
 }

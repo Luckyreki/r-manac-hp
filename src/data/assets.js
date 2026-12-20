@@ -3,6 +3,7 @@ const asset = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
 export const assets = {
   logo: asset("/assets/r-manac-logo.png"),
   photos: {
+    portrait: asset("/assets/r-manac-artist.png"),
     nextLiveFlyer: asset("/assets/next-live-20260911.jpg"),
     liveBlueGuitar: asset("/assets/live-blue-guitar.jpg"),
     liveBacklightGuitar: asset("/assets/live-backlight-guitar.jpg"),

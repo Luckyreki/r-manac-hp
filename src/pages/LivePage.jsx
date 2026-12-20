@@ -1,106 +1,109 @@
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { assets } from "../data/assets.js";
-import { getPastLives, isLiveVisible, upcomingLives } from "../data/site.js";
-import { ButtonLink, HeroBand, PageShell, SectionHeading, reveal } from "./PagePrimitives.jsx";
+import { getPastLives, isLiveVisible, upcomingLives, socialLinks } from "../data/site.js";
+import { ButtonLink, PageShell } from "./PagePrimitives.jsx";
 
-const pastLivePhotos = [
-  { key: "liveBlueGuitar", alt: "青い照明の中でアコースティックギターを弾くR-MANAC" },
-  { key: "liveRedCloseup", alt: "赤い照明の中で歌うR-MANACのアップ" },
-  { key: "liveAmberStage", alt: "オレンジ色の照明のステージで演奏するR-MANAC" },
-  { key: "liveStageWide", alt: "ライブハウスのステージ全体とR-MANAC" },
+function useLiveTime() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, []);
+  return now;
+}
+
+export function useLives() {
+  const now = useLiveTime();
+  return upcomingLives.filter((live) => isLiveVisible(live, now))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export function LiveDetails({ live }) {
+  return (
+    <div className="show-details">
+      {live.flyerAsset && <img alt={live.title + " フライヤー"} src={assets.photos[live.flyerAsset]} />}
+      <div>
+        <p className="label">{live.date}</p>
+        <h2>{live.title}</h2>
+        {live.venue && <p>{live.venue}</p>}
+        {live.performers && <p>出演：{live.performers}</p>}
+        <p>{live.time}</p>
+        <p>{live.price}</p>
+      </div>
+    </div>
+  );
+}
+
+export function LiveList({ firstOnly = false }) {
+  const lives = useLives();
+  if (!lives.length) {
+    const instagram = socialLinks.find(([name]) => name === "Instagram")[3];
+    return (
+      <div className="show-row">
+        <p>次のライブは決まり次第、こちらとSNSでお知らせします。</p>
+        <ButtonLink href={instagram} outline>Instagram</ButtonLink>
+      </div>
+    );
+  }
+  return (firstOnly ? lives.slice(0, 1) : lives).map((live) => (
+    <article key={live.id} className="show-row">
+      <LiveDetails live={live} />
+      <ButtonLink href={`/reserve?event=${live.id}`}>チケット予約</ButtonLink>
+    </article>
+  ));
+}
+
+const gallery = [
+  [assets.photos.liveProjectionRed, "赤い背景のステージでマイクを持つR-MANAC"],
+  [assets.photos.liveStageWide, "ステージでギターを弾くR-MANAC"],
+  [assets.photos.liveBlueGuitar, "青い照明を浴びて歌うR-MANAC"],
+  [assets.photos.liveRedCloseup, "弾き語りをするR-MANAC"],
 ];
 
 export function LivePage() {
-  const visibleLives = upcomingLives.filter((live) => isLiveVisible(live));
-  const pastLives = getPastLives();
-
+  const past = getPastLives(useLiveTime());
+  const dialog = useRef(null);
+  const [current, setCurrent] = useState(gallery[0]);
   return (
-    <PageShell>
-      <HeroBand
-        label="Live"
-        title="ライブ情報"
-        body="音が重なり、会場が揺れ、心が共鳴する。"
-        image={assets.uiMockupsReal.live.primary}
-      />
-      {visibleLives.map((live, index) => (
-        <motion.section
-          key={live.id}
-          className={`mx-auto grid max-w-[1280px] gap-10 bg-white px-6 py-10 shadow-[var(--shadow-soft)] md:px-10 ${
-            live.flyerAsset ? "lg:grid-cols-[320px_1fr_220px]" : "lg:grid-cols-[1fr_220px]"
-          }`}
-          {...reveal}
-        >
-          {live.flyerAsset && (
-            <img
-              src={assets.photos[live.flyerAsset]}
-              alt={`${live.date} ${live.title} フライヤー`}
-              className="h-auto max-h-[560px] w-full bg-[var(--color-paper)] object-contain"
-            />
-          )}
-          <div className="self-center">
-            <span className="inline-flex bg-[var(--color-accent)] px-5 py-2 text-sm font-bold text-white">
-              {index === 0 ? "次回ライブ" : "ライブ予定"}
-            </span>
-            <h2 className="mt-6 text-4xl font-black md:text-5xl">{live.date}</h2>
-            <p className="mt-5 text-2xl font-black">{live.title}</p>
-            {live.venue && <p className="mt-4 text-xl">{live.venue}</p>}
-            {live.performers && <p className="mt-4 text-lg">出演：{live.performers}</p>}
-            <p className="mt-3 text-lg text-[var(--color-muted)]">{live.time}</p>
-            <p className="mt-2 text-lg text-[var(--color-muted)]">{live.price}</p>
-          </div>
-          <div className="self-center">
-            <ButtonLink href={`/reserve?event=${live.id}`} className="w-full">
-              予約する
-            </ButtonLink>
-          </div>
-        </motion.section>
-      ))}
-      {visibleLives.length === 0 && (
-        <motion.section
-          className="mx-auto max-w-[1280px] bg-white px-6 py-10 shadow-[var(--shadow-soft)] md:px-10"
-          {...reveal}
-        >
-          <h2 className="text-2xl font-black md:text-3xl">次回の出演予定は準備中です</h2>
-          <p className="mt-4 text-lg leading-8 text-[#2a2a2a]">
-            決まり次第、このページとSNSでお知らせします。最新情報はInstagramやXをフォローしてチェックしてください。
-          </p>
-          <div className="mt-7 flex flex-wrap gap-4">
-            <ButtonLink href="/sns">SNSをフォローする</ButtonLink>
-            <ButtonLink href="/contact" filled={false}>
-              出演依頼はこちら
-            </ButtonLink>
-          </div>
-        </motion.section>
+    <PageShell title="Live" subtitle="ライブ情報">
+      <LiveList />
+      {past.length > 0 && (
+        <details className="archive">
+          <summary>過去のライブ</summary>
+          {past.map((live) => (
+            <article key={live.id}>
+              <p className="date">{live.date}</p>
+              <div>
+                <h3>{live.title}</h3>
+                {live.venue && <p>{live.venue}</p>}
+                {live.performers && <p>出演：{live.performers}</p>}
+              </div>
+            </article>
+          ))}
+        </details>
       )}
-      <section className="mx-auto max-w-[1280px] px-6 py-20 md:px-10">
-        <SectionHeading title="過去のライブ" />
-        {pastLives.length > 0 && (
-          <ul className="mt-8 divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
-            {pastLives.map((live) => (
-              <li key={live.id} className="grid gap-1 py-5 md:grid-cols-[220px_1fr] md:gap-8">
-                <span className="font-bold">{live.date}</span>
-                <span>
-                  {live.title}
-                  {live.venue && ` / ${live.venue}`}
-                  {live.performers && <span className="block text-sm text-[var(--color-muted)]">出演：{live.performers}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-8 grid grid-cols-2 gap-9 lg:grid-cols-4">
-          {pastLivePhotos.map(({ key, alt }) => (
-            <motion.img
-              key={key}
-              src={assets.photos[key]}
-              alt={alt}
-              loading="lazy"
-              decoding="async"
-              className="aspect-[4/3] w-full object-cover object-[center_top] lg:h-[120px] lg:aspect-auto"
-              {...reveal}
-            />
+      <section className="subsection">
+        <h2>Live Photos</h2>
+        <div className="gallery">
+          {gallery.map(([src, alt]) => (
+            <button key={src} title="写真を拡大" onClick={() => {
+              setCurrent([src, alt]);
+              dialog.current.showModal();
+            }}>
+              <img src={src} alt={alt} loading="lazy" />
+            </button>
           ))}
         </div>
+        <dialog ref={dialog} aria-label="ライブ写真" onClick={() => dialog.current.close()}>
+          <button className="round" title="閉じる" aria-label="閉じる"><X /></button>
+          <img src={current[0]} alt={current[1]} />
+        </dialog>
       </section>
     </PageShell>
   );

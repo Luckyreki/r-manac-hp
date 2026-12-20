@@ -13,7 +13,7 @@ export function getCurrentPath() {
   }
 
   if (isFilePreview) {
-    return normalizePath(window.location.hash.replace(/^#/, "") || "/");
+    return normalizePath(window.location.hash.replace(/^#/, "").split("?")[0] || "/");
   }
 
   return normalizePath(window.location.pathname);

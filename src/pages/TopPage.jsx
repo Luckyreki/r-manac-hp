@@ -1,67 +1,86 @@
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, CalendarDays, Pause, Play } from "lucide-react";
+import { releases } from "../data/music.js";
 import { assets } from "../data/assets.js";
-import { featureLinks, siteMeta } from "../data/site.js";
+import { siteMeta } from "../data/site.js";
 import { routeHref } from "../utils/routing.js";
-import { ButtonLink, PageShell, reveal } from "./PagePrimitives.jsx";
+import { LatestRelease, usePreview } from "./MusicPage.jsx";
+import { LiveList } from "./LivePage.jsx";
+import { ButtonLink } from "./PagePrimitives.jsx";
 
-const featureImages = [
-  assets.uiMockupsReal.top.secondary,
-  assets.uiMockupsReal.top.card,
-  assets.uiMockupsReal.top.accent,
+const slides = [
+  [assets.photos.portrait, "R-MANAC アーティスト写真"],
+  [assets.photos.liveStageWide, "ステージでギターを弾くR-MANAC"],
+  [assets.photos.liveProjectionBlue, "青い照明の中で歌うR-MANAC"],
 ];
 
-export function TopPage() {
+function Hero({ playerState }) {
+  const { playing, failed, toggle } = playerState;
+  const [slide, setSlide] = useState(0);
+  const change = (step) => setSlide((current) => (current + step + slides.length) % slides.length);
   return (
-    <PageShell>
-      <section className="relative isolate overflow-hidden md:min-h-[680px]">
-        <div className="absolute inset-y-0 right-[34%] -z-10 hidden h-[610px] w-[38%] bg-gradient-to-r from-[var(--color-paper)] via-[var(--color-paper)] to-transparent md:block" />
-        <motion.div
-          className="mx-auto max-w-[1280px] px-6 py-16 md:px-10 md:py-36"
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: "easeOut" }}
-        >
-          <p className="mb-6 text-sm font-bold uppercase tracking-[0.22em] text-[var(--color-accent)]">
+    <section className={`hero slide-${slide}`} aria-label="R-MANAC">
+      <div className="hero-image">
+        <img key={slide} src={slides[slide][0]} alt={slides[slide][1]} fetchPriority="high" />
+      </div>
+      <div className="container hero-body">
+        <div>
+          <p className="eyebrow">
+            <span className="signal" aria-hidden="true">
+              {[7, 14, 21, 11, 27, 18, 8, 14, 6].map((height, i) => <i key={i} style={{ height }} />)}
+            </span>
             Acoustic Loop Artist
           </p>
-          <h1 className="text-5xl font-black leading-none md:text-8xl">{siteMeta.name}</h1>
-          <p className="mt-8 whitespace-pre-line text-3xl font-black leading-tight md:mt-9 md:text-5xl">
-            {siteMeta.tagline.replace("、", "、\n")}
-          </p>
-          <p className="mt-7 whitespace-pre-line text-xl leading-9 text-[#2a2a2a]">{siteMeta.base}</p>
-          <div className="mt-10 flex flex-wrap gap-5">
-            <ButtonLink href="/live">ライブを見る</ButtonLink>
-            <ButtonLink href="/music" filled={false}>
-              音源を聴く
-            </ButtonLink>
+          <h1>{siteMeta.name}</h1>
+          <p className="tagline">{siteMeta.tagline}</p>
+          <div className="actions">
+            {failed ? <ButtonLink href={releases[0].url}>Apple Music</ButtonLink> : (
+              <button className="pill" onClick={toggle} title={releases[0].title + " / Apple Music 試聴"}>
+                {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+                {playing ? "Pause" : "Listen Now"}
+              </button>
+            )}
+            <a className="pill outline" href={routeHref("/live")}><CalendarDays size={17} /> Live Schedule</a>
           </div>
-          <img
-            src={assets.uiMockupsReal.top.primary}
-            alt=""
-            className="hidden md:absolute md:right-0 md:top-0 md:-z-10 md:block md:h-[610px] md:w-[62%] md:object-cover md:object-[82%_center]"
-          />
-        </motion.div>
-      </section>
-
-      <section className="mx-auto grid max-w-[1280px] gap-8 px-6 pb-24 md:px-10 lg:grid-cols-3">
-        {featureLinks.map((item, index) => (
-          <motion.a
-            key={item.title}
-            href={routeHref(item.href)}
-            className="grid min-w-0 grid-cols-[minmax(120px,180px)_minmax(0,1fr)] items-center gap-6"
-            {...reveal}
-            transition={{ ...reveal.transition, delay: index * 0.05 }}
-          >
-            <img src={featureImages[index]} alt="" className="h-48 w-full object-cover" />
-            <span className="min-w-0">
-              <span className="block text-3xl font-black">{item.title}</span>
-              <span className="mt-3 block h-1 w-10 bg-[var(--color-accent)]" />
-              <span className="mt-5 block whitespace-pre-line text-sm leading-7 text-[#2a2a2a]">{item.body}</span>
-              <span className="mt-5 block text-3xl text-[var(--color-accent)]">→</span>
+        </div>
+        <div className="hero-foot">
+          <button className="scroll" onClick={() => document.getElementById("latest").scrollIntoView()}>
+            <ArrowDown size={18} /> Scroll
+          </button>
+          <div className="controls">
+            <span className="counter" aria-live="polite" aria-atomic="true">
+              0{slide + 1}<span className="track"><i style={{ width: (slide + 1) * 100 / slides.length + "%" }} /></span>
+              <span>0{slides.length}</span>
             </span>
-          </motion.a>
-        ))}
+            <button className="round" title="前の写真" aria-label="前の写真" onClick={() => change(-1)}><ArrowLeft /></button>
+            <button className="round" title="次の写真" aria-label="次の写真" onClick={() => change(1)}><ArrowRight /></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function TopPage() {
+  const playerState = usePreview();
+  return (
+    <main>
+      <Hero playerState={playerState} />
+      <LatestRelease playerState={playerState} />
+      <section className="container home-live">
+        <div className="row-heading">
+          <h2>Live</h2>
+          <a className="text-link" href={routeHref("/live")}>ライブ情報 <ArrowRight size={18} /></a>
+        </div>
+        <LiveList firstOnly />
       </section>
-    </PageShell>
+      <section className="home-profile">
+        <div className="container">
+          <h2>Profile</h2>
+          <p>{siteMeta.base}<br />ギター、コーラス、パーカッションをその場で重ね、<wbr />ひとりでバンドのような音を奏でる。</p>
+          <ButtonLink href="/profile" outline>プロフィールを見る</ButtonLink>
+        </div>
+      </section>
+    </main>
   );
 }

@@ -1,67 +1,53 @@
-import { motion } from "framer-motion";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { siInstagram, siX, siYoutube, siTiktok, siSpotify, siApplemusic } from "simple-icons";
+import { socialLinks } from "../data/site.js";
 import { routeHref } from "../utils/routing.js";
 
-export function PageShell({ children }) {
-  return <main className="bg-[var(--color-paper)] text-[var(--color-ink)]">{children}</main>;
-}
+export const contactEmail = "rmanac0805@gmail.com";
+const icons = {
+  Instagram: siInstagram, X: siX, YouTube: siYoutube,
+  TikTok: siTiktok, Spotify: siSpotify, "Apple Music": siApplemusic,
+};
 
-export function HeroBand({ label, title, body, image, imageClass = "" }) {
+export function BrandIcon({ name }) {
   return (
-    <section className="relative isolate overflow-hidden md:min-h-[500px]">
-      <div className="absolute inset-y-0 right-[28%] -z-10 hidden w-[42%] bg-gradient-to-r from-[var(--color-paper)] via-[var(--color-paper)] to-transparent md:block" />
-      <div className="mx-auto max-w-[1280px] px-6 py-16 md:px-10 md:py-36">
-        <motion.div
-          className="max-w-xl"
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: "easeOut" }}
-        >
-          <p className="mb-5 text-sm font-bold uppercase tracking-[0.22em] text-[var(--color-accent)]">
-            {label}
-          </p>
-          <h1 className="text-5xl font-black leading-tight md:text-7xl">{title}</h1>
-          {body && <p className="mt-8 whitespace-pre-line text-xl leading-9 text-[#2a2a2a]">{body}</p>}
-          <div className="mt-9 h-1 w-14 bg-[var(--color-accent)]" />
-        </motion.div>
-        <img
-          src={image}
-          alt=""
-          className={`hidden md:absolute md:right-0 md:top-0 md:-z-10 md:block md:h-full md:w-[64%] md:object-cover ${imageClass}`}
-        />
-      </div>
-    </section>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d={icons[name].path} />
+    </svg>
   );
 }
 
-export function ButtonLink({ href = "#", children, filled = true, className = "", ...props }) {
+export function Socials() {
   return (
-    <a
-      href={routeHref(href)}
-      {...props}
-      className={`inline-flex h-12 items-center justify-center rounded-md px-7 text-sm font-bold transition ${
-        filled
-          ? "bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-dark)]"
-          : "border border-[var(--color-accent)] text-[var(--color-accent-dark)] hover:bg-white"
-      } ${className}`}
-    >
-      {children}
-    </a>
-  );
-}
-
-export function SectionHeading({ title, body }) {
-  return (
-    <div>
-      <h2 className="text-4xl font-black leading-tight md:text-5xl">{title}</h2>
-      <div className="mt-4 h-1 w-12 bg-[var(--color-accent)]" />
-      {body && <p className="mt-7 whitespace-pre-line text-lg leading-8 text-[#2a2a2a]">{body}</p>}
+    <div className="socials">
+      {socialLinks.map(([name, , , href]) => (
+        <a key={name} href={href} target="_blank" rel="noreferrer" title={name} aria-label={name}>
+          <BrandIcon name={name} />
+        </a>
+      ))}
     </div>
   );
 }
 
-export const reveal = {
-  initial: false,
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
-  transition: { duration: 0.45, ease: "easeOut" },
-};
+export function ButtonLink({ href, children, outline = false }) {
+  const external = href.startsWith("https:");
+  return (
+    <a href={routeHref(href)} className={outline ? "pill outline" : "pill"}
+      target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
+      {children}
+      {external ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />}
+    </a>
+  );
+}
+
+export function PageShell({ title, subtitle, children }) {
+  return (
+    <main className="container inner">
+      <div className="page-title">
+        <h1>{title}</h1>
+        <p className="label">{subtitle}</p>
+      </div>
+      {children}
+    </main>
+  );
+}
