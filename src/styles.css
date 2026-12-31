@@ -110,7 +110,9 @@ nav [aria-current]::after { content: ""; position: absolute; inset: auto 0 1px; 
 .show-row > p, .network p, .show-details p:not(.label) { font-size: 15px; line-height: 2; color: #ceced0 }
 .show-row .pill { flex-shrink: 0 }
 .show-details { display: flex; align-items: center; flex-wrap: wrap; gap: 32px }
-.show-details img { max-width: min(220px,100%) }
+.show-details > a { width: min(220px, 100%); cursor: zoom-in }
+.show-details > div { flex: 1 1 350px; min-width: 0 }
+.show-details img { width: 100% }
 .show-details h2 { font-size: 28px; margin: 12px 0 }
 .inner { max-width: 1180px }
 .page-title { justify-content: flex-start; gap: 36px; margin-bottom: 55px }
@@ -260,6 +262,8 @@ footer { border-top: 1px solid var(--line); background: #0a0a0b }
   .page-title h1 { font-size: 60px }
   .page-title .label { font-size: 12px }
   .show-row { flex-direction: column; align-items: start; padding-block: 26px }
+  .show-details h2 { font-size: 23px; text-wrap: balance }
+  .show-details > a { margin-inline: auto }
   .show-row > p, .network p { font-size: 14px }
   .columns { grid-template-columns: minmax(0,1fr); gap: 36px }
   .bio > img { order: 1; max-width: 420px }

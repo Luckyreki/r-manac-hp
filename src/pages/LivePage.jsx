@@ -25,9 +25,14 @@ export function useLives() {
 }
 
 export function LiveDetails({ live }) {
+  const flyer = assets.photos[live.flyerAsset];
   return (
     <div className="show-details">
-      {live.flyerAsset && <img alt={live.title + " フライヤー"} src={assets.photos[live.flyerAsset]} />}
+      {flyer && (
+        <a href={flyer} target="_blank" rel="noreferrer" title="フライヤーを拡大">
+          <img alt={live.title + " フライヤー"} src={flyer} />
+        </a>
+      )}
       <div>
         <p className="label">{live.date}</p>
         <h2>{live.title}</h2>
@@ -35,6 +40,7 @@ export function LiveDetails({ live }) {
         {live.performers && <p>出演：{live.performers}</p>}
         <p>{live.time}</p>
         <p>{live.price}</p>
+        {live.notes?.map((note) => <p key={note}>{note}</p>)}
       </div>
     </div>
   );

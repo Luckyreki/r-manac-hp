@@ -5,6 +5,7 @@ export const assets = {
   photos: {
     portrait: asset("/assets/r-manac-artist.png"),
     nextLiveFlyer: asset("/assets/next-live-20260911.jpg"),
+    breakingTheWall7: asset("/assets/next-live-20270131.jpg"),
     liveBlueGuitar: asset("/assets/live-blue-guitar.jpg"),
     liveBacklightGuitar: asset("/assets/live-backlight-guitar.jpg"),
     liveRedCloseup: asset("/assets/live-red-closeup.jpg"),

@@ -47,6 +47,21 @@ export const upcomingLives = [
     price: "Music charge ¥2,400（1D別）",
     visibleUntil: "2026-10-02T00:00:00+09:00",
   },
+  {
+    id: "breaking-the-wall-7-20270131",
+    date: "2027.01.31（日）",
+    title: "BREAKING THE WALL 7 -NEW YEAR PARTY-",
+    venue: "堺東Goith",
+    performers: "From The EAST / super animal adventures / モグラ480 / TOUCH YOU / R-MANAC",
+    time: "OPEN 16:30 / START 17:00",
+    price: "前売り（予約）¥2,000 / 当日 ¥2,500（入場時に別途1ドリンク ¥700）",
+    notes: [
+      "小・中・高校生は1ドリンク代 ¥700のみ（要予約）。未就学児は無料です。",
+      "前売りチケットの取り置きは各出演者・会場で受け付けています。",
+    ],
+    flyerAsset: "breakingTheWall7",
+    visibleUntil: "2027-02-01T00:00:00+09:00",
+  },
 ];
 
 export function isLiveVisible(live, now = Date.now()) {
